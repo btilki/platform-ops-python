@@ -3,11 +3,15 @@
 [![Python](https://img.shields.io/badge/python-%3E%3D3.12-blue.svg)](https://www.python.org/)
 [![CI](https://github.com/btilki/platform-ops-python/actions/workflows/ci.yml/badge.svg)](https://github.com/btilki/platform-ops-python/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Maturity](https://img.shields.io/badge/maturity-alpha-lightgrey.svg)](CHANGELOG.md)
+[![Maturity](https://img.shields.io/badge/maturity-alpha-lightgrey.svg)](pyproject.toml)
 
-Three small Python command-line tools for GitOps, SRE, and platform work.
+## What this is
 
-They do **not** deploy anything. They check inputs and print (or write) YAML that Git and Argo CD would use later. The Boutique platforms already show Terraform, GitOps, and Kubernetes configuration on [EKS](https://github.com/btilki/boutique-eks-gitops), [AKS](https://github.com/btilki/boutique-aks-devsecops), and [GKE](https://github.com/btilki/boutique-gke-sre). This repository adds complementary Python CLIs inspired by those platforms' GitOps, SLO, and tenant patterns.
+A **Python CLI reference** for platform ops: three small commands for GitOps digests, SLO burn rules, and tenant YAML. They check inputs and print (or write) artifacts that Git and Argo CD would use later.
+
+They do **not** deploy anything. There is no `kubectl apply`, no Argo CD sync from Python, and no cloud provisioner. Dry-run is the default. `--write` changes a local file. `--open-pr` (promotion only) opens a GitHub PR.
+
+The Boutique platforms already show Terraform, GitOps, and Kubernetes configuration on [EKS](https://github.com/btilki/boutique-eks-gitops), [AKS](https://github.com/btilki/boutique-aks-devsecops), and [GKE](https://github.com/btilki/boutique-gke-sre). This repository adds complementary Python CLIs inspired by those platforms' GitOps, SLO, and tenant patterns. It does not run those clusters.
 
 Author: [Birol Tilki](https://www.linkedin.com/in/birol-tilki-48731326/)
 
@@ -34,15 +38,15 @@ flowchart LR
 | `slo-kit` | SRE | A short SLO YAML, or a measured success ratio | Prometheus burn-rate alerts, or remaining error budget |
 | `platform-tenant` | Platform | A short tenant YAML | Namespace, ResourceQuota, LimitRange, default-deny NetworkPolicy, Argo CD AppProject |
 
-Similar tools already exist (Argo CD Image Updater, Renovate, Sloth, Crossplane). These three are smaller and explicit, so a reader can follow the code. Design notes and runbooks are in [docs](docs).
+Similar tools already exist (Argo CD Image Updater, Renovate, Sloth, Crossplane). These three are smaller and explicit, so a reader can follow the code. Design notes and runbooks are in [docs](docs/architecture.md).
 
 ---
 
-## Portfolio overview
+## At a glance
 
-The infographic is a GitOps poster for **`promotion-bot`**, **`slo-kit`**, and **`platform-tenant`**. It does not run `kubectl apply` or call Argo CD from Python. **Git PR → Argo CD** means merge GitOps; Argo CD reconciles. Commands are in sections 1–3 (`promotion-bot`, `slo-kit`, `platform-tenant`), [Non-goals](#non-goals), and [docs](docs).
+The infographic summarizes **`promotion-bot`**, **`slo-kit`**, and **`platform-tenant`**. It does not run `kubectl apply` or call Argo CD from Python. **Git PR → Argo CD** means merge GitOps; Argo CD reconciles. Commands are in sections 1–3 (`promotion-bot`, `slo-kit`, `platform-tenant`), [Non-goals](#non-goals), and [docs](docs/architecture.md).
 
-![Platform Ops Python — portfolio infographic](assets/images/platform-ops-python-cli-infographic.png)
+![Platform Ops Python — CLI overview](assets/images/platform-ops-python-cli-infographic.png)
 
 *`promotion-bot` · `slo-kit` · `platform-tenant` — digest PRs, PrometheusRule YAML, tenant render. Footer **Promote in Git → Argo CD reconciles**; these CLIs do not deploy.*
 
@@ -50,47 +54,40 @@ Diagram catalog: [`assets/images/README.md`](assets/images/README.md).
 
 ---
 
-## Install and run
+## Proof
 
-You need Python 3.12 or newer and `make`.
+This is an alpha library and CLI set—not a lived cloud platform. Proof is package quality and dry-run demos:
 
-```bash
-git clone https://github.com/btilki/platform-ops-python.git
-cd platform-ops-python
-make sync          # creates .venv and installs the three commands
-source .venv/bin/activate   # Windows: .venv\Scripts\activate
-make validate      # ruff check, ruff format --check, mypy, pytest
-make demo          # runs all three tools in dry-run
-```
+| Where | What runs |
+|-------|-----------|
+| CI on push/PR to `main` | Ruff check, Ruff format check, mypy, pytest ([workflow](.github/workflows/ci.yml)) |
+| Local | `make sync` → `make validate` → `make demo` · `make docs-check` |
 
-`make sync` installs the package in editable mode, so the commands `promotion-bot`, `slo-kit`, and `platform-tenant` are on your `PATH` inside the virtualenv.
+---
 
-Dry-run is the default. `--write` updates a local file. `--open-pr` (promotion only) calls the GitHub API. None of the commands talk to a Kubernetes cluster.
+## Where to start
 
-Optional local hooks: `pre-commit install` uses [`.pre-commit-config.yaml`](.pre-commit-config.yaml) (Ruff, mypy, gitleaks). The Ruff hook revision matches `ruff==0.16.9` in `pyproject.toml`.
+| I want to… | Read |
+|------------|------|
+| Understand the project in ~10 minutes | This README → [architecture](docs/architecture.md) → [Proof](#proof) → [ADR-0001](docs/adr/0001-python-not-go.md) |
+| Review design and controls | [architecture](docs/architecture.md) · [security](docs/security.md) · [deployment](docs/guides/deployment.md) · [ADRs](docs/adr/0001-python-not-go.md) |
+| Try locally | [getting-started](docs/guides/getting-started.md) · `make sync` → `validate` → `demo` · [runbooks](docs/runbooks/README.md) |
 
-GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs on push and pull request to `main`: `pip install -e ".[dev]"`, then the same Ruff check, Ruff format check, mypy, and pytest steps as `make validate`. You do not need pre-commit for CI to pass.
+Skim = what and why. Design review = decisions and limits. Try locally = install and dry-run.
 
-The [Dockerfile](Dockerfile) builds a slim image with all three commands installed. The default entrypoint is `promotion-bot`.
+Phase story (optional): [implementation plan](docs/guides/implementation-plan.md).
 
-```bash
-docker build -t platform-ops-python:local .
-docker run --rm platform-ops-python:local promote --help
-docker run --rm --entrypoint slo-kit platform-ops-python:local --help
-docker run --rm --entrypoint platform-tenant platform-ops-python:local --help
-```
+## Documentation map
 
-Mount a workspace when you want local files on the path, for example:
-
-```bash
-docker run --rm -v "$PWD:/work" -w /work platform-ops-python:local \
-  promote --manifest examples/gitops/values-images.yaml \
-  --service frontend \
-  --digest sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \
-  --from-env staging --to-env prod
-```
-
-For `--open-pr`, set `PROMOTION_GITHUB_TOKEN`, and either pass `--repo owner/name` or set `PROMOTION_GITHUB_REPOSITORY`. Optional: `PROMOTION_GITHUB_API_URL` (defaults to `https://api.github.com`). Use `--path-in-repo` when the manifest path in Git differs from the local file path. See [`.env.example`](.env.example).
+| Topic | Entry |
+|-------|--------|
+| Architecture | [`docs/architecture.md`](docs/architecture.md) |
+| Security | [`docs/security.md`](docs/security.md) |
+| Operations | [`docs/operations.md`](docs/operations.md) |
+| Decisions | [`docs/adr/`](docs/adr/0001-python-not-go.md) |
+| Guides | [`docs/guides/getting-started.md`](docs/guides/getting-started.md) · [`docs/guides/deployment.md`](docs/guides/deployment.md) |
+| Implementation plan | [`docs/guides/implementation-plan.md`](docs/guides/implementation-plan.md) |
+| Runbooks | [`docs/runbooks/`](docs/runbooks/README.md) |
 
 ---
 
@@ -118,7 +115,7 @@ images:
 
 Optional `--require-signature` runs `cosign verify <image>@<digest>`. You need `cosign` on `PATH`, `--image` set to the image repository (not the digest alone), and whatever trust material your registry expects (keys, Fulcio/Rekor, or policy files on the cosign default path). Omitting `--image` with `--require-signature` is exit code 2. A verify failure is exit code 3; a missing `cosign` binary or verify timeout is exit code 4.
 
-Optional `--open-pr` opens a GitHub pull request with `PROMOTION_GITHUB_TOKEN` (or a GitHub App installation token), `--repo owner/name` or `PROMOTION_GITHUB_REPOSITORY`, and optional `PROMOTION_GITHUB_API_URL`. When the manifest path inside the Git repo differs from the local path (for example Docker `-w /work`), pass `--path-in-repo gitops/apps/boutique/values-images.yaml`. See [docs/runbooks/promotion-bot.md](docs/runbooks/promotion-bot.md).
+Optional `--open-pr` opens a GitHub pull request with `PROMOTION_GITHUB_TOKEN` (or a GitHub App installation token), `--repo owner/name` or `PROMOTION_GITHUB_REPOSITORY`, and optional `PROMOTION_GITHUB_API_URL`. When the manifest path inside the Git repo differs from the local path, pass `--path-in-repo gitops/apps/boutique/values-images.yaml`. See [docs/runbooks/promotion-bot.md](docs/runbooks/promotion-bot.md).
 
 **Try it.**
 
@@ -229,7 +226,7 @@ A useful reading order, one tool at a time:
 4. Open the helper it calls (`digest.py`, `budget.py`, or `render.py`).
 5. Open the test. The test is the specification.
 
-`make validate` runs Ruff (`check` and `format --check`), mypy in strict mode, and pytest. Coverage is gated at 80%.
+`make validate` runs Ruff (`check` and `format --check`), mypy in strict mode, and pytest. Coverage is gated at 80%. Install detail: [getting started](docs/guides/getting-started.md).
 
 ---
 
@@ -242,6 +239,12 @@ A useful reading order, one tool at a time:
 
 ---
 
+## Scope and limits
+
+Alpha package (see `version` in `pyproject.toml`). Companion CLIs for GitOps / SRE / tenant workflows—not a cloud platform reference and not a lived cluster.
+
+**CI** validates the Python package; it does not deploy. Operators promote digests and commit generated YAML through Git. More: [architecture](docs/architecture.md) · [security](docs/security.md).
+
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE). Security reporting: [SECURITY.md](SECURITY.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
+Apache License 2.0. See [LICENSE](LICENSE). Security reporting: [SECURITY.md](SECURITY.md) → [docs/security.md](docs/security.md). Local loop: `make sync` → `make validate` → `make docs-check`.

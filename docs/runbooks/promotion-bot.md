@@ -14,6 +14,8 @@ Promotion refused or PR not opened.
 6. `--path-in-repo`: set when the local manifest path does not match the path in the GitOps repo (defaults to manifest path).
 7. YAML: `images.<service>.digest` must exist (Boutique Helm layout).
 
+Exit-code table: [operations](../operations.md#exit-codes). Tokens: [security](../security.md).
+
 ## Rollback
 
 Revert the GitOps PR. Argo CD is still the only reconciler. Do not `kubectl set image`.

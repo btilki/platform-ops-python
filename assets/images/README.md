@@ -13,6 +13,4 @@
 - **Boutique strip:** EKS, AKS, GKE sibling repos (not this repository).
 - **Footer:** `make validate` → build & scan → no critical issues → Promote digest in Git → Argo CD reconciles; **GitOps only**. Repo URL and **Argo CD is the reconciler**.
 
-The root [README](../../README.md) has commands, flags, exit codes, and examples.
-
-Referenced from the root README under **Portfolio overview**.
+The root [README](../../README.md) has commands, flags, exit codes, and examples. Section label: **At a glance**.
